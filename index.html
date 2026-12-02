@@ -309,7 +309,7 @@ function renderHome(){
  const recent=[...state.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
  const budget=state.budgets.find(b=>b.period===monthISO());
  const chart=days.map((day,i)=>{const date=new Date();date.setDate(date.getDate()-(6-i));const iso=date.toISOString().slice(0,10);const inc=state.transactions.filter(t=>t.date===iso&&t.type==='income').reduce((a,t)=>a+t.amount,0);const exp=state.transactions.filter(t=>t.date===iso&&t.type==='expense').reduce((a,t)=>a+t.amount,0);const max=Math.max(inc,exp,1);return `<div class="chart-col"><div class="bar income" style="height:${inc?Math.max(4,inc/max*58):2}px"></div><div class="bar expense" style="height:${exp?Math.max(4,exp/max*58):2}px"></div></div>`}).join('');
- return `${pageHeader('Halo, Pengguna',dateLabel,`<div class="brand">LACI</div>`)}
+ return `${pageHeader('Halo, Pengguna','Ini ringkasan keuanganmu hari ini.',`<div class="brand">LACI</div>`)}
  <section class="balance-card"><div class="eyebrow">TOTAL SALDO</div><div class="balance-number">${money(totalBalance())}</div><div class="balance-note">Saldo awal bukan pemasukan.</div><div class="balance-divider"></div><div class="balance-stats"><div class="balance-stat">${icon('arrowUp',12)}<span>Pemasukan</span><strong>${money(monthIncome())}</strong></div><div class="balance-stat">${icon('arrowDown',12)}<span>Pengeluaran</span><strong>${money(monthExpense())}</strong></div></div></section>
  <div class="section-head"><h2>Arus kas</h2><span class="period">${new Date().toLocaleDateString('id-ID',{month:'long'})}</span></div>
  <div class="card chart-card">${state.transactions.length?`<div class="chart-bars">${chart}</div>`:`<div class="empty-chart">Belum ada data arus kas</div>`}<div class="chart-days">${days.map(x=>`<span>${x}</span>`).join('')}</div></div>
@@ -325,7 +325,7 @@ function txRow(t){
 function renderTransactions(){
  const tx=state.transactions.filter(t=>(!searchText||`${t.note} ${t.category}`.toLowerCase().includes(searchText.toLowerCase()))&&(activeFilters.type==='Semua'||t.type===activeFilters.type.toLowerCase())&&(activeFilters.category==='Semua'||t.category===activeFilters.category)&&(activeFilters.wallet==='Semua'||t.walletId===activeFilters.wallet)).sort((a,b)=>b.date.localeCompare(a.date));
  const month=monthISO();
- return `${pageHeader('Transaksi','Semua aktivitas, dalam satu tempat.')}
+ return `${pageHeader('Transaksi','Catat uang masuk dan keluar.')}
  <div class="search-row"><input id="txSearch" placeholder="Temukan transaksi..." value="${esc(searchText)}" oninput="searchText=this.value;updateTxList()"><button class="filter-btn" onclick="openFilter()">Filter</button></div>
  <div id="txListArea"><div class="month-label">${esc(monthName(month).toUpperCase())}</div><div class="month-summary"><div class="small">Pengeluaran bulan ini</div><strong>${money(monthExpense())}</strong></div>
  ${tx.length?`<div class="transaction-list">${tx.map(txRow).join('')}</div>`:`<div class="empty-text">${state.transactions.length?'Tidak ada transaksi yang cocok dengan pencarian.':'Belum ada transaksi'}</div>`}</div>
@@ -334,7 +334,7 @@ function renderTransactions(){
 function updateTxList(){const el=document.getElementById('txListArea');if(!el)return;const tx=state.transactions.filter(t=>(!searchText||`${t.note} ${t.category}`.toLowerCase().includes(searchText.toLowerCase()))&&(activeFilters.type==='Semua'||t.type===activeFilters.type.toLowerCase())&&(activeFilters.category==='Semua'||t.category===activeFilters.category)&&(activeFilters.wallet==='Semua'||t.walletId===activeFilters.wallet)).sort((a,b)=>b.date.localeCompare(a.date));el.innerHTML=`<div class="month-label">${esc(monthName(monthISO()).toUpperCase())}</div><div class="month-summary"><div class="small">Pengeluaran bulan ini</div><strong>${money(monthExpense())}</strong></div>${tx.length?`<div class="transaction-list">${tx.map(txRow).join('')}</div>`:`<div class="empty-text">${state.transactions.length?'Tidak ada transaksi yang cocok dengan pencarian.':'Belum ada transaksi'}</div>`}`}
 function walletIcon(type){return type==='Uang elektronik'?'wallet':type==='Tunai'?'bank':'bank'}
 function renderWallets(){
- return `${pageHeader('Dompet','Kelola uangmu dengan lebih tenang.')}
+ return `${pageHeader('Dompet','Cek saldo di tiap dompet.')}
  <div class="total-wallet-card"><div class="soft-label">Total saldo tersedia</div><div class="soft-total">${money(totalBalance())}</div><div class="soft-sub">${state.wallets.length} dompet aktif</div></div>
  <div class="wallet-list">${state.wallets.map(w=>`<div class="wallet-card" onclick="openWalletDetail('${w.id}')"><div class="wallet-top"><div class="wallet-icon">${icon(walletIcon(w.type),21)}</div><div><div class="wallet-name">${esc(w.name)}</div><div class="wallet-type">${esc(w.type)}</div></div></div><div class="wallet-bottom"><div class="wallet-balance">${money(walletBalance(w.id))}</div><div class="wallet-tag">${esc(w.tag||w.type.toUpperCase())}</div></div></div>`).join('')}</div>
  <p class="hint">Saldo terpisah, gambaran tetap utuh.</p>
@@ -343,7 +343,7 @@ function renderWallets(){
 function renderBudgets(){
  const current=state.budgets.filter(b=>b.period===monthISO());
  const total=totalBudget(),spent=current.reduce((a,b)=>a+budgetSpent(b),0);
- return `${pageHeader('Anggaran','Jaga pengeluaran tetap sesuai rencana.')}
+ return `${pageHeader('Anggaran','Tentukan batas pengeluaran per kategori.')}
  <div class="soft-card budget-total"><div class="soft-label">${esc(monthName(monthISO()))}</div><div class="soft-total">${money(spent)}</div><div class="soft-sub">${current.length?`Terpakai dari total anggaran ${money(total)}`:'Belum ada anggaran'}</div></div>
  ${current.length?current.map(b=>{const s=budgetSpent(b),pct=Math.min(100,s/Math.max(1,b.limit)*100);return `<div class="budget-card"><div class="budget-card-top"><div class="budget-name">${esc(b.category)}</div><div class="muted-small">${Math.round(pct)}%</div></div><div class="budget-values">${money(s)} dari ${money(b.limit)}</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><div class="budget-actions"><button class="text-action" onclick="openBudgetForm('${b.id}')">Edit</button><button class="text-action danger" onclick="deleteBudget('${b.id}')">Hapus</button></div></div>`}).join(''):`<div class="empty-state">Belum ada anggaran</div>`}
  <div class="page-action"><button class="primary-btn" onclick="openBudgetForm()">${icon('plus',17)} Tambah anggaran</button></div>`;
@@ -362,14 +362,14 @@ function renderReports(){
  const labels=reportPeriod==='Mingguan'?['S','S','R','K','J','S','M']:reportPeriod==='Tahunan'?['Jan','Mar','Mei','Jul','Sep','Nov']:['1','5','10','15','20','25','30'];
  const bars=labels.map((l,i)=>{let v=0;if(reportPeriod==='Mingguan'){const d=new Date();d.setDate(d.getDate()-(6-i));v=tx.filter(t=>t.date===d.toISOString().slice(0,10)).reduce((a,t)=>a+t.amount,0)}else if(reportPeriod==='Bulanan'){const day=Math.min(30,i*5+1);v=tx.filter(t=>Number(t.date.slice(8,10))>=day&&Number(t.date.slice(8,10))<day+5).reduce((a,t)=>a+t.amount,0)}else{const month=i*2;v=tx.filter(t=>Number(t.date.slice(5,7))===month+1||Number(t.date.slice(5,7))===month+2).reduce((a,t)=>a+t.amount,0)}return `<div class="report-bar-wrap"><div class="report-bar" style="height:${v?Math.max(5,v/max*100):2}px"></div></div>`}).join('');
  const periodLabel=reportPeriod==='Tahunan'?String(new Date().getFullYear()):reportPeriod==='Mingguan'?'7 hari terakhir':monthName(monthISO());
- return `${pageHeader('Laporan','Pahami pola, ambil kendali.')}
+ return `${pageHeader('Laporan','Lihat pola pemasukan dan pengeluaranmu.')}
  <div class="segmented">${['Mingguan','Bulanan','Tahunan'].map(p=>`<button class="${reportPeriod===p?'active':''}" onclick="setReportPeriod('${p}')">${p}</button>`).join('')}</div>
  <div class="report-card"><div class="report-month">${periodLabel}</div><div class="report-label">Total pengeluaran</div><div class="report-total">${money(total)}</div><div class="report-empty">${tx.length?'Ringkasan berdasarkan transaksi':'Belum ada transaksi'}</div><div class="report-graph">${bars}</div><div class="report-days">${labels.map(x=>`<span>${x}</span>`).join('')}</div></div>
  <h2>Ke mana uangmu pergi?</h2>
  ${groups.length?`<div class="category-list">${groups.map((g,i)=>`<div class="category-row"><div class="category-mark ${i===0?'active':''}"></div><span>${esc(g.category)}</span><span class="category-value">${money(g.amount)}</span><span class="category-percent">${total?Math.round(g.amount/total*100):0}%</span></div>`).join('')}</div>`:`<div class="category-list">${['Makanan & minuman','Belanja','Transportasi'].map((c,i)=>`<div class="category-row"><div class="category-mark ${i===0?'active':''}"></div><span>${c}</span><span class="category-value">${money(0)}</span><span class="category-percent">0%</span></div>`).join('')}</div>`}`;
 }
 function renderProfile(){
- return `${pageHeader('Profil','Ruang pribadi untuk keuanganmu.')}
+ return `${pageHeader('Profil','Kelola informasi akunmu.')}
  <div class="card profile-card"><div class="profile-name">Pengguna</div><div class="profile-email">pengguna@example.com</div><div class="verified">${icon('shield',14)} Akun terverifikasi</div></div>
  <div class="profile-stats"><div class="profile-stat"><strong>7 bulan</strong><span>bersama LACI</span></div><div class="profile-stat"><strong>${state.transactions.length}</strong><span>transaksi tercatat</span></div></div>
  <button class="settings-link" onclick="go('settings')">${icon('settings',22)}<span class="link-copy"><strong>Pengaturan aplikasi</strong><small>Mata uang & awal minggu</small></span>${icon('chevron',20)}</button>
@@ -377,7 +377,7 @@ function renderProfile(){
  <div class="profile-footer">LACI · Lacak Keuangan Pribadi<br>Versi 1.0.0</div>`;
 }
 function renderSettings(){
- return `${pageHeader('Pengaturan','Sesuaikan LACI dengan kebiasaanmu.')}
+ return `${pageHeader('Pengaturan','Atur preferensi aplikasi.')}
  <div class="pref-label">PREFERENSI</div>
  <div class="preferences"><div class="preference-row"><span>Mata uang</span><span class="preference-value">IDR · Rupiah</span></div><button class="preference-row" style="width:100%;border:0;background:transparent;text-align:left;color:var(--ink)" onclick="openWeekPicker()"><span>Awal minggu</span><span class="preference-value">${esc(state.weekStart)}　›</span></button></div>`;
 }
@@ -390,7 +390,7 @@ function openTxForm(id=null){
  const type=t?.type||'expense',catList=type==='income'?categoriesIncome:categoriesExpense;
  const opts=catList.map(c=>`<option ${t?.category===c?'selected':''}>${c}</option>`).join('');
  const walletOpts=state.wallets.map(w=>`<option value="${w.id}" ${t?.walletId===w.id?'selected':''}>${esc(w.name)}</option>`).join('');
- openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Transaksi</h1><p class="sheet-subtitle">${id?'Perbarui':'Tambah'} atau perbarui catatan keuangan.</p>
+ openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Transaksi</h1><p class="sheet-subtitle">${id?'Ubah detail transaksi.':'Isi detail transaksi yang ingin dicatat.'}</p>
  <div class="type-switch"><button id="typeExpense" class="${type==='expense'?'active':''}" onclick="switchTxType('expense')">Pengeluaran</button><button id="typeIncome" class="${type==='income'?'active':''}" onclick="switchTxType('income')">Pemasukan</button></div>
  <input type="hidden" id="txType" value="${type}">
  <div class="form-group"><label for="txAmount">Nominal</label><input class="field" id="txAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan nominal" value="${t?.amount??''}"></div>
@@ -432,7 +432,7 @@ function deleteTx(id){
  state.transactions=state.transactions.filter(t=>t.id!==id);persist();closeOverlay();render();toast('Transaksi dihapus.');
 }
 function openFilter(){
- openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Filter transaksi</h1><p class="sheet-subtitle">Pilih transaksi yang ingin ditampilkan.</p>
+ openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Filter transaksi</h1><p class="sheet-subtitle">Pilih jenis, kategori, atau dompet untuk menyaring transaksi.</p>
  <div class="form-group"><label>Jenis transaksi</label><select class="select-field" id="filterType"><option>Semua</option><option value="expense" ${activeFilters.type==='expense'?'selected':''}>Pengeluaran</option><option value="income" ${activeFilters.type==='income'?'selected':''}>Pemasukan</option></select></div>
  <div class="form-group"><label>Kategori</label><select class="select-field" id="filterCategory"><option>Semua</option>${[...categoriesExpense,...categoriesIncome].map(c=>`<option ${activeFilters.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
  <div class="form-group"><label>Dompet</label><select class="select-field" id="filterWallet"><option>Semua</option>${state.wallets.map(w=>`<option value="${w.id}" ${activeFilters.wallet===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div></div>
@@ -441,7 +441,7 @@ function openFilter(){
 function applyFilter(){activeFilters={type:document.getElementById('filterType').value,category:document.getElementById('filterCategory').value,wallet:document.getElementById('filterWallet').value};closeOverlay();updateTxList()}
 function openWalletForm(id=null){
  editingWallet=id;const w=id?state.wallets.find(x=>x.id===id):null;
- openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Dompet</h1><p class="sheet-subtitle">Tambah atau perbarui sumber danamu.</p>
+ openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Dompet</h1><p class="sheet-subtitle">Tambahkan dompet baru atau ubah detail dompet.</p>
  <div class="form-group"><label>Nama dompet</label><input class="field" id="walletName" maxlength="30" placeholder="Contoh: Tabungan" value="${esc(w?.name||'')}"></div>
  <div class="form-group"><label>Jenis dompet</label><select class="select-field" id="walletType">${['Rekening bank','Uang elektronik','Tunai','Tabungan','Lainnya'].map(x=>`<option ${w?.type===x?'selected':''}>${x}</option>`).join('')}</select></div>
  <div class="form-group"><label>${id?'Saldo awal':'Saldo awal'}</label><input class="field" id="walletOpening" type="text" inputmode="numeric" autocomplete="off" value="${w?.opening??0}"></div>
@@ -472,7 +472,7 @@ function deleteWallet(id){
 }
 function openTransfer(fromId){
  const options=state.wallets.filter(w=>w.id!==fromId).map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');
- openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Transfer</h1><p class="sheet-subtitle">Pindahkan saldo antar-dompet.</p><div class="form-group"><label>Dari dompet</label><input class="field" disabled value="${esc(state.wallets.find(w=>w.id===fromId)?.name||'')}"></div><input type="hidden" id="transferFrom" value="${fromId}"><div class="form-group"><label>Ke dompet</label><select class="select-field" id="transferTo">${options}</select></div><div class="form-group"><label>Nominal</label><input class="field" id="transferAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan nominal"></div></div>
+ openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Transfer</h1><p class="sheet-subtitle">Pilih dompet tujuan dan jumlah yang ingin dipindahkan.</p><div class="form-group"><label>Dari dompet</label><input class="field" disabled value="${esc(state.wallets.find(w=>w.id===fromId)?.name||'')}"></div><input type="hidden" id="transferFrom" value="${fromId}"><div class="form-group"><label>Ke dompet</label><select class="select-field" id="transferTo">${options}</select></div><div class="form-group"><label>Nominal</label><input class="field" id="transferAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan nominal"></div></div>
  <div class="sheet-actions"><button class="primary-btn" onclick="saveTransfer()">Transfer sekarang</button><button class="secondary-btn" onclick="closeOverlay()">Batal / kembali</button></div>`);
  bindNominalInput(document.getElementById("transferAmount"));
 }
@@ -484,7 +484,7 @@ function saveTransfer(){
 }
 function openBudgetForm(id=null){
  editingBudget=id;const b=id?state.budgets.find(x=>x.id===id):null;
- openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Anggaran</h1><p class="sheet-subtitle">Beri setiap rupiah tujuan yang jelas.</p>
+ openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Anggaran</h1><p class="sheet-subtitle">Tentukan batas pengeluaran untuk kategori ini.</p>
  <div class="form-group"><label>Kategori</label><select class="select-field" id="budgetCategory">${categoriesExpense.map(c=>`<option ${b?.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
  <div class="form-group"><label>Batas pengeluaran</label><input class="field" id="budgetLimit" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan batas anggaran" value="${b?.limit??''}"></div>
  <div class="form-group"><label>Periode</label><input class="field" id="budgetPeriod" type="month" value="${b?.period||monthISO()}"></div>
@@ -504,7 +504,7 @@ function saveBudget(){
 }
 function deleteBudget(id){if(!confirm('Hapus anggaran ini?'))return;state.budgets=state.budgets.filter(b=>b.id!==id);persist();render();toast('Anggaran dihapus.')}
 function openWeekPicker(){
- openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Awal minggu</h1><p class="sheet-subtitle">Pilih hari pertama dalam satu minggu.</p><div class="form-group"><button class="settings-link" onclick="state.weekStart='Senin';persist();closeOverlay();render()">Senin ${state.weekStart==='Senin'?'✓':''}</button><button class="settings-link" onclick="state.weekStart='Minggu';persist();closeOverlay();render()">Minggu ${state.weekStart==='Minggu'?'✓':''}</button></div></div><div class="sheet-actions"><button class="secondary-btn" onclick="closeOverlay()">Tutup</button></div>`);
+ openOverlay(`<div class="sheet-handle"></div><div class="sheet-scroll"><h1>Awal minggu</h1><p class="sheet-subtitle">Tentukan hari yang menjadi awal minggu.</p><div class="form-group"><button class="settings-link" onclick="state.weekStart='Senin';persist();closeOverlay();render()">Senin ${state.weekStart==='Senin'?'✓':''}</button><button class="settings-link" onclick="state.weekStart='Minggu';persist();closeOverlay();render()">Minggu ${state.weekStart==='Minggu'?'✓':''}</button></div></div><div class="sheet-actions"><button class="secondary-btn" onclick="closeOverlay()">Tutup</button></div>`);
 }
 render();
 </script>
